@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پلتفرم بازی حرفه‌ای</title>
+<style>
+/* --- CSS فارسی و مدرن --- */
+body {margin:0;font-family:'Tahoma','Arial',sans-serif;background:#1e1e2f;color:#f0f0f0;direction:rtl;}
+.sidebar {position:fixed;left:0;top:0;bottom:0;width:220px;background:#111;display:flex;flex-direction:column;}
+.sidebar button {padding:20px;background:none;border:none;color:#fff;font-size:16px;cursor:pointer;transition:0.3s;text-align:right;}
+.sidebar button:hover {background:#333;}
+.main {margin-left:220px;padding:20px;}
+section {display:none;}
+section.active {display:block;}
+.card {background:#222;border-radius:10px;padding:10px;margin:10px 0;display:flex;align-items:center;transition:0.3s;justify-content:flex-start;}
+.card img {width:50px;height:50px;border-radius:50%;margin-left:10px;object-fit:cover;}
+.card:hover {background:#333;}
+input, button, select, textarea {padding:5px;margin:5px 0;border-radius:5px;border:none;width:100%;}
+button {cursor:pointer;background:#444;color:#fff;}
+button:hover {background:#666;}
+.chat-box {background:#222;padding:10px;height:150px;overflow-y:auto;margin-bottom:5px;border-radius:5px;}
+h3 {margin-top:20px;}
+input[type=file] {padding:3px;}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+    <button onclick="showSection('desc')">توضیحات</button>
+    <button onclick="showSection('admin')">پنل ادمین</button>
+    <button onclick="showSection('player')">پنل پلیر</button>
+    <button onclick="showSection('leader')">پنل لیدر</button>
+</div>
+
+<div class="main">
+<!-- ------------------- توضیحات ------------------- -->
+<section id="desc" class="active">
+<h2>خوش آمدید به پلتفرم بازی</h2>
+<p>
+در پلتفرم ما، ادمین‌ها و لیدرها به صورت کنترل شده و محدود، پلیرهای منتخب را برای شرکت در بازی دعوت می‌کنند.
+پلیرها بر اساس عملکرد خود امتیازدهی می‌شوند و رقابت جذاب ایجاد می‌شود.
+هدف ایجاد حس یک مأموریت مخفی و رقابت واقعی است.
+</p>
+</section>
+
+<!-- ------------------- پنل ادمین ------------------- -->
+<section id="admin">
+<h2>پنل ادمین</h2>
+<input type="password" id="adminPass" placeholder="رمز ادمین را وارد کنید">
+<button onclick="loginAdmin()">ورود ادمین</button>
+<div id="adminArea" style="display:none;">
+    <h3>پلیرهای ثبت شده</h3>
+    <div id="playerList"></div>
+
+    <h3>چت با پلیر</h3>
+    <div class="chat-box" id="adminChat"></div>
+    <input type="text" id="adminMsg" placeholder="پیام خود را وارد کنید">
+    <button onclick="sendAdminMsg()">ارسال پیام</button>
+
+    <h3>امتیازدهی روزانه</h3>
+    <button onclick="scorePlayer()">دادن امتیاز</button>
+</div>
+</section>
+
+<!-- ------------------- پنل پلیر ------------------- -->
+<section id="player">
+<h2>پنل پلیر</h2>
+<input type="password" id="playerPass" placeholder="رمز پلیر را وارد کنید">
+<button onclick="loginPlayer()">ورود پلیر</button>
+<div id="playerArea" style="display:none;">
+    <h3>پروفایل شما</h3>
+    <input type="text" id="playerName" placeholder="نام کاربری یا نیک‌نیم">
+    <input type="file" id="playerPic">
+    <button onclick="savePlayerProfile()">ذخیره پروفایل</button>
+
+    <h3>چت با ادمین</h3>
+    <div class="chat-box" id="playerChat"></div>
+    <input type="text" id="playerMsg" placeholder="پیام خود را وارد کنید">
+    <button onclick="sendPlayerMsg()">ارسال پیام</button>
+</div>
+</section>
+
+<!-- ------------------- پنل لیدر ------------------- -->
+<section id="leader">
+<h2>پنل لیدر</h2>
+<input type="password" id="leaderPass" placeholder="رمز لیدر را وارد کنید">
+<button onclick="loginLeader()">ورود لیدر</button>
+<div id="leaderArea" style="display:none;">
+    <h3>مشاهده همه پلیرها و ادمین‌ها</h3>
+    <div id="allUsers"></div>
+</div>
+</section>
+
+<script>
+// --- JS ---
+let adminLogged=false, playerLogged=false, leaderLogged=false;
+let messages=[];
+let players=[];
+
+// نمایش بخش‌ها
+function showSection(id){
+    document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+// رمزهای ورود
+const passwords={
+    admin:"e.admin.w.w.pas.2027",
+    player:"p.l.y.r.w.w.e",
+    leader:"leader.elnaz.jalili.2008"
+}
+
+// ورود ادمین
+function loginAdmin(){
+    const pass=document.getElementById("adminPass").value;
+    if(pass===passwords.admin){
+        adminLogged=true;
+        document.getElementById("adminArea").style.display="block";
+        alert("ادمین وارد شد");
+        loadPlayers();
+    }else alert("رمز اشتباه است");
+}
+
+// ورود پلیر
+function loginPlayer(){
+    const pass=document.getElementById("playerPass").value;
+    if(pass===passwords.player){
+        playerLogged=true;
+        document.getElementById("playerArea").style.display="block";
+        loadChat();
+        alert("پلیر وارد شد");
+    }else alert("رمز اشتباه است");
+}
+
+// ورود لیدر
+function loginLeader(){
+    const pass=document.getElementById("leaderPass").value;
+    if(pass===passwords.leader){
+        leaderLogged=true;
+        document.getElementById("leaderArea").style.display="block";
+        showAllUsers();
+        alert("لیدر وارد شد");
+    }else alert("رمز اشتباه است");
+}
+
+// ذخیره پروفایل پلیر
+function savePlayerProfile(){
+    const nickname=document.getElementById("playerName").value;
+    const picFile=document.getElementById("playerPic").files[0];
+    let picURL="";
+    if(picFile){ picURL=URL.createObjectURL(picFile);}
+    const player={nickname,picURL,points:0};
+    localStorage.setItem("playerProfile",JSON.stringify(player));
+    if(!players.find(p=>p.nickname===nickname)) players.push(player);
+    alert("پروفایل ذخیره شد!");
+    loadPlayers();
+}
+
+// ارسال پیام ادمین
+function sendAdminMsg(){
+    if(!adminLogged) return;
+    const msg=document.getElementById("adminMsg").value;
+    messages.push({sender:"ادمین",message:msg});
+    loadChat();
+}
+
+// ارسال پیام پلیر
+function sendPlayerMsg(){
+    if(!playerLogged) return;
+    const msg=document.getElementById("playerMsg").value;
+    messages.push({sender:"پلیر",message:msg});
+    loadChat();
+}
+
+// بارگذاری چت
+function loadChat(){
+    const adminChat=document.getElementById("adminChat");
+    const playerChat=document.getElementById("playerChat");
+    adminChat.innerHTML=""; playerChat.innerHTML="";
+    messages.forEach(m=>{
+        const div=document.createElement("div");
+        div.textContent=m.sender+": "+m.message;
+        adminChat.appendChild(div.cloneNode(true));
+        playerChat.appendChild(div.cloneNode(true));
+    });
+}
+
+// نمایش پلیرها برای ادمین
+function loadPlayers(){
+    const container=document.getElementById("playerList");
+    container.innerHTML="";
+    const stored=localStorage.getItem("playerProfile");
+    if(stored){
+        const p=JSON.parse(stored);
+        players=[p];
+        const div=document.createElement("div");
+        div.className="card";
+        div.innerHTML=`<img src="${p.picURL}" alt="تصویر"><span>${p.nickname} - امتیاز: ${p.points}</span>`;
+        container.appendChild(div);
+    }
+}
+
+// امتیازدهی روزانه
+function scorePlayer(){
+    if(!adminLogged) return;
+    const stored=localStorage.getItem("playerProfile");
+    if(stored){
+        const p=JSON.parse(stored);
+        if(!p.scoredToday){
+            p.points++;
+            p.scoredToday=true;
+            localStorage.setItem("playerProfile",JSON.stringify(p));
+            alert("1 امتیاز به پلیر داده شد!");
+            loadPlayers();
+        }else alert("امتیاز امروز قبلا داده شده است!");
+    }
+}
+
+// مشاهده همه کاربران برای لیدر
+function showAllUsers(){
+    const container=document.getElementById("allUsers");
+    container.innerHTML="";
+    const stored=localStorage.getItem("playerProfile");
+    if(stored){
+        const p=JSON.parse(stored);
+        const div=document.createElement("div");
+        div.innerHTML=`<strong>پلیر:</strong> ${p.nickname} - امتیاز: ${p.points}`;
+        container.appendChild(div);
+    }
+    if(adminLogged){
+        const div=document.createElement("div");
+        div.innerHTML=`<strong>ادمین:</strong> وارد شده`;
+        container.appendChild(div);
+    }
+}
+</script>
+</body>
+</html>
